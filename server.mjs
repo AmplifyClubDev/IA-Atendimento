@@ -240,7 +240,7 @@ const ROTAS = {
 
   async '/api/agenciados'() {
     const linhas = await banco('partner_center',
-      'select=tiktok,nome,estado,categoria,gmv_nivel,contrato_inicio,contrato_fim,dias_para_vencer,renovacao,atualizado_em&estado=in.(Vinculado,Saindo)&order=gmv_nivel.desc.nullslast');
+      'select=tiktok,nome,estado,categoria,gmv_nivel,contrato_inicio,contrato_fim,dias_para_vencer,renovacao,atualizado_em,origem_lead&estado=in.(Vinculado,Saindo)&order=gmv_nivel.desc.nullslast');
     return { linhas, categorias: porCategoria(linhas) };
   },
 };

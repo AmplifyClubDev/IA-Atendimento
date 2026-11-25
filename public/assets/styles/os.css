@@ -194,3 +194,4 @@ button.cartao { font: inherit; color: inherit; width: 100%; }
 .secao h2 { display: flex; align-items: center; gap: 8px; }
 .secao h2 svg { color: var(--brand); }
 .avatar img { position: absolute; inset: 0; }
+.etiqueta.escuro { background: #0b1f5c; }

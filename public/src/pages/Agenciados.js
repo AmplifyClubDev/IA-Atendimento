@@ -1,6 +1,6 @@
 // Agenciados e GMV: todos os vinculados (e quem está saindo), com categoria, GMV e contrato.
 import { html, useState } from '../../vendor/preact-htm.js';
-import { Titulo, Numero, Estado, Planilha, Abas, Selo, useDados, fmt } from '../ui.js';
+import { Titulo, Numero, Estado, Planilha, Abas, Selo, Etiqueta, useDados, fmt } from '../ui.js';
 
 export function AgenciadosPage() {
   const estado = useDados('/api/agenciados', 600);
@@ -18,6 +18,7 @@ export function AgenciadosPage() {
     { chave: 'contrato_fim', titulo: 'Vence', render: (l) => fmt.data(l.contrato_fim) },
     { chave: 'dias_para_vencer', titulo: 'Dias', num: true },
     { chave: 'renovacao', titulo: 'Renovação', render: (l) => l.renovacao || '—' },
+    { chave: 'origem_lead', titulo: 'Origem', render: (l) => html`<${Etiqueta} texto=${l.origem_lead} cor=${l.origem_lead === 'Partner Center' ? 'escuro' : null} />` },
   ];
   return html`
     <${Titulo} titulo="Agenciados e GMV" sub="Todos os agenciados do Partner Center, com categoria Amplify, GMV e contrato. Atualizado de hora em hora." />
