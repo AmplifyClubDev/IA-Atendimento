@@ -8,10 +8,11 @@ import { MaquinaPage, piorEstado } from './pages/Maquina.js';
 import { AtendimentoPage } from './pages/Atendimento.js';
 import { RetencaoPage } from './pages/Retencao.js';
 import { AgenciadosPage } from './pages/Agenciados.js';
+import { ReguaPage } from './pages/Regua.js';
 
 const PAGINAS = {
   '#/': InicioPage, '#/aovivo': AoVivoPage, '#/maquina': MaquinaPage, '#/atendimento': AtendimentoPage,
-  '#/retencao': RetencaoPage, '#/agenciados': AgenciadosPage,
+  '#/retencao': RetencaoPage, '#/regua': ReguaPage, '#/agenciados': AgenciadosPage,
 };
 
 function App() {

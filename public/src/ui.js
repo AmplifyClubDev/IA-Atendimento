@@ -27,7 +27,7 @@ export const fmt = {
 const MENU = [
   ['VISÃO', [['#/', 'Início'], ['#/aovivo', 'Ao vivo'], ['#/maquina', 'Saúde da máquina']]],
   ['AQUISIÇÃO', [['#/atendimento', 'Conversas']]],
-  ['RETENÇÃO', [['#/retencao', 'Renovação de contrato'], ['#/agenciados', 'Agenciados e GMV']]],
+  ['RETENÇÃO', [['#/retencao', 'Renovação de contrato'], ['#/regua', 'Régua de mensagens'], ['#/agenciados', 'Agenciados e GMV']]],
 ];
 
 export function Layout({ rota, alerta, children }) {

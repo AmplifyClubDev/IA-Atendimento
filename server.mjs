@@ -36,10 +36,10 @@ const PONTES = [
 const BIA = process.env.BIA_URL || 'https://atendimento-v5-ensaio-production.up.railway.app';
 const CADASTRO = process.env.CADASTRO_URL || 'https://amplify-cadastro.up.railway.app';
 
-async function lerJson(url, timeout = 12000) {
+async function lerJson(url, timeout = 12000, aceitaErro = false) {
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(timeout), redirect: 'error' });
-    if (!r.ok) return null;
+    if (!r.ok && !aceitaErro) return null;
     return await r.json();
   } catch {
     return null;
@@ -123,7 +123,7 @@ const ROTAS = {
   async '/api/saude'() {
     const [pontes, bia, cadastro, conferencia, ultimo] = await Promise.all([
       Promise.all(PONTES.map(async ([nome, papel, url]) => estadoPonte(nome, papel, await lerJson(`${url}/health`)))),
-      lerJson(`${BIA}/ready`),
+      lerJson(`${BIA}/ready`, 12000, true),
       lerJson(`${CADASTRO}/health`),
       banco('agenciados_conferencia', 'select=*').catch(() => []),
       banco('atendimentos', 'select=ultima_mensagem_em&order=ultima_mensagem_em.desc.nullslast&limit=1').catch(() => []),
@@ -236,6 +236,15 @@ const ROTAS = {
       banco('agenciados_desvinculando', 'select=tiktok,nome,categoria,gmv_nivel,agenciado_em,desvinculo_pedido_em,desvinculo_conclui_em,dias_para_concluir,telefone&order=desvinculo_conclui_em.asc'),
     ]);
     return { resumo: resumoRenovacao(renovacao), renovacao, saindo };
+  },
+
+  // Régua de renovação: quem recebe o quê hoje (com motivo quando não pode) e a fila preparada. Só leitura.
+  async '/api/regua'() {
+    const [regua, fila] = await Promise.all([
+      banco('renovacao_regua', 'select=*&order=dias.asc'),
+      banco('renovacao_fila', 'select=*&order=previsto_em.desc&limit=500'),
+    ]);
+    return { regua, fila };
   },
 
   async '/api/agenciados'() {
