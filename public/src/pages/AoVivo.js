@@ -1,6 +1,7 @@
 // Ao vivo: quem está sendo atendido agora, em que etapa, e o que acabou de acontecer. Atualiza a cada 15 s.
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
-import { Titulo, Estado, Abas, Selo, useDados, fmt } from '../ui.js';
+import { Titulo, Estado, Abas, Selo, Numero, useDados, fmt } from '../ui.js';
+import { Destaques } from './Destaques.js';
 
 const ETAPAS = ['Conhecer', 'Qualificação', 'Formulário', 'Validação', 'Convite', 'Cadastro confirmado'];
 const JANELAS = [['15', 'Últimos 15 min'], ['60', 'Última hora'], ['180', 'Últimas 3 h'], ['', 'Todos em atendimento']];
@@ -28,7 +29,7 @@ const Pessoa = ({ l, mudou }) => html`
 export function AoVivoPage() {
   const estado = useDados('/api/aovivo', 15);
   const [janela, setJanela] = useState('60');
-  const [visao, setVisao] = useState('quadro');
+  const [visao, setVisao] = useState('destaques');
   const [busca, setBusca] = useState('');
   const [, tique] = useState(0);
   const anteriores = useRef(new Map());
@@ -64,16 +65,17 @@ export function AoVivoPage() {
     <${Estado} ...${estado} />
     ${d && html`
       <div class="grade">
-        <div class="cartao numero"><div class="valor">${fmt.n(agora5)}</div><div class="rotulo">Falando agora (últimos 5 min)</div></div>
-        <div class="cartao numero"><div class="valor">${fmt.n(lista.length)}</div><div class="rotulo">No filtro escolhido</div></div>
-        <div class="cartao numero"><div class="valor">${fmt.n(d.atendendo.length)}</div><div class="rotulo">Em atendimento (total)</div></div>
-        <div class="cartao numero"><div class="valor">${fmt.n(d.eventos.length)}</div><div class="rotulo">Acontecimentos nas últimas 3 h</div></div>
+        <${Numero} cor="verde" icone="pulso" valor=${fmt.n(agora5)} rotulo="Falando agora (últimos 5 min)" />
+        <${Numero} cor="azul" icone="conversa" valor=${fmt.n(lista.length)} rotulo="No filtro escolhido" />
+        <${Numero} cor="roxo" icone="pessoa" valor=${fmt.n(d.atendendo.length)} rotulo="Em atendimento (total)" />
+        <${Numero} cor="rosa" icone="raio" valor=${fmt.n(d.eventos.length)} rotulo="Acontecimentos nas últimas 3 h" />
       </div>
       <div class="barra-filtros">
         <${Abas} valor=${janela} mudar=${setJanela} opcoes=${JANELAS} />
-        <${Abas} valor=${visao} mudar=${setVisao} opcoes=${[['quadro', 'Quadro'], ['lista', 'Lista']]} />
+        <${Abas} valor=${visao} mudar=${setVisao} opcoes=${[['destaques', 'Destaques'], ['quadro', 'Quadro'], ['lista', 'Lista']]} />
         <input class="busca" placeholder="Buscar por nome, @ ou WhatsApp" value=${busca} onInput=${(e) => setBusca(e.target.value)} />
       </div>
+      ${visao === 'destaques' ? html`<${Destaques} lista=${lista} mudaram=${mudaram} chave=${chave} />` : html`
       <div class="aovivo">
         <div class="aovivo-principal">
           ${visao === 'quadro' ? html`
@@ -102,5 +104,5 @@ export function AoVivoPage() {
               <div class="feed-quem">${e.nome || e.whatsapp || 'Sem nome'}${e.etapa ? ' · ' + e.etapa : ''}</div>
             </div>`) : html`<div class="vazio">Nada nas últimas 3 horas.</div>`}
         </aside>
-      </div>`}`;
+      </div>`}`}`;
 }

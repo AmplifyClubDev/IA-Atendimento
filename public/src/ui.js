@@ -54,10 +54,45 @@ export function Layout({ rota, alerta, children }) {
 
 export const Titulo = ({ titulo, sub }) => html`<div class="titulo"><h1>${titulo}</h1><p>${sub}</p></div>`;
 
-export const Numero = ({ valor, rotulo, extra, href }) => html`
-  <a class=${'cartao numero' + (href ? ' link' : '')} href=${href || null}>
+// Ícones simples (traço), no estilo do painel.
+const ICONES = {
+  conversa: 'M4 5h16v11H8l-4 4z', pessoa: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',
+  convite: 'M3 6h18v12H3zM3 7l9 6 9-6', check: 'M20 6 9 17l-5-5', raio: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  coracao: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', diamante: 'M6 3h12l3 6-9 12L3 9z M3 9h18',
+  trofeu: 'M8 4h8v5a4 4 0 0 1-8 0zM5 5H3a3 3 0 0 0 4 4M19 5h2a3 3 0 0 1-4 4M12 13v4M8 21h8', grafico: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  saida: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', renovar: 'M20 11A8 8 0 0 0 6 6L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4',
+  telefone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+  pulso: 'M3 12h4l3-8 4 16 3-8h4', funil: 'M3 4h18l-7 8v7l-4 2v-9z',
+};
+export const Icone = ({ nome, tamanho = 18 }) => html`<svg width=${tamanho} height=${tamanho} viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${ICONES[nome] || ICONES.pulso} /></svg>`;
+
+// Cartão de número: com cor e ícone fica "preenchido" (azul, verde, rosa, roxo, laranja, ciano).
+export const Numero = ({ valor, rotulo, extra, href, cor, icone }) => html`
+  <a class=${'cartao numero' + (href ? ' link' : '') + (cor ? ' tile ' + cor : '')} href=${href || null}>
+    ${icone ? html`<span class="tile-icone"><${Icone} nome=${icone} /></span>` : null}
     <div class="valor">${valor}</div><div class="rotulo">${rotulo}</div>${extra ? html`<div class="extra">${extra}</div>` : null}
   </a>`;
+
+// Avatar: foto quando houver; senão iniciais numa cor fixa por pessoa.
+const CORES_AVATAR = ['#1a56ff', '#ff1f56', '#7c3aed', '#0891b2', '#16a34a', '#d97706', '#db2777', '#4f46e5'];
+export function Avatar({ nome, foto, tamanho = 40, canal = true }) {
+  const texto = String(nome || '').trim();
+  const iniciais = texto.split(/\s+/).filter((p) => /^\p{L}/u.test(p)).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  let h = 0; for (const c of texto) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const fundo = iniciais ? CORES_AVATAR[h % CORES_AVATAR.length] : '#9aa6bf';
+  return html`<span class="avatar" style=${`width:${tamanho}px;height:${tamanho}px;font-size:${Math.round(tamanho * 0.38)}px;background:${fundo}`}>
+    ${foto ? html`<img src=${foto} alt="" />` : iniciais || html`<${Icone} nome="pessoa" tamanho=${Math.round(tamanho * 0.5)} />`}${canal ? html`<i class="canal-wpp"></i>` : null}</span>`;
+}
+
+// Etiquetas coloridas por etapa, origem ou categoria.
+const COR_ETIQUETA = {
+  'Conhecer': 'azul', 'Qualificação': 'roxo', 'Formulário': 'laranja', 'Validação': 'ciano', 'Convite': 'rosa',
+  'Cadastro confirmado': 'verde', 'Anúncio': 'rosa', 'Não informado': 'cinza', 'Start': 'azul', 'Silver': 'cinza',
+  'Gold': 'laranja', 'Diamond': 'roxo',
+};
+export const Etiqueta = ({ texto, cor }) => (texto ? html`<span class=${'etiqueta ' + (cor || COR_ETIQUETA[texto] || 'cinza')}>${texto}</span>` : null);
 
 const NOMES_SELO = { ok: 'Online', atencao: 'Atenção', fora: 'Fora do ar', login: 'Precisa de login', renovando: 'Renovando sozinha' };
 export const Selo = ({ estado, texto }) => html`<span class=${'selo ' + (estado || 'neutro')}>${texto || NOMES_SELO[estado] || estado}</span>`;

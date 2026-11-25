@@ -85,6 +85,7 @@ async function comFicha(linhas) {
     l.nome = l.nome || f.nome || null;
     l.tiktok = l.tiktok || f.tiktok || null;
     l.whatsapp = f.whatsapp || null;
+    l.pessoa_id = l.creator_id || null;
     delete l.creator_id;
   }
   return linhas;
@@ -131,12 +132,13 @@ const ROTAS = {
   },
 
   async '/api/inicio'() {
-    const [origens, atend, resumo] = await Promise.all([
+    const [origens, atend, resumo, agenciados] = await Promise.all([
       banco('origens_por_dia', `select=dia,origem,novos_contatos,chegaram_ao_convite,agenciados,cadastros&dia=gte.${diasAtras(30)}`),
       banco('atendimentos', 'select=etapa,situacao'),
       banco('partner_center_resumo', 'select=estado,parcerias'),
+      banco('partner_center', 'select=categoria,gmv_nivel&estado=in.(Vinculado,Saindo)'),
     ]);
-    return { dias: porDia(origens), funil: funil(atend), parcerias: resumo };
+    return { dias: porDia(origens), funil: funil(atend), parcerias: resumo, categorias: porCategoria(agenciados) };
   },
 
   async '/api/atendimentos'(q) {
@@ -164,9 +166,17 @@ const ROTAS = {
   async '/api/periodo'(q) {
     const de = DIA_OK.test(q.get('de') || '') ? q.get('de') : diasAtras(30);
     const ate = DIA_OK.test(q.get('ate') || '') ? q.get('ate') : diasAtras(0);
-    const origens = await banco('origens_por_dia',
-      `select=dia,origem,novos_contatos,chegaram_ao_convite,agenciados,cadastros&dia=gte.${de}&dia=lte.${ate}`);
-    return { de, ate, dias: porDia(origens) };
+    const [origens, movimento] = await Promise.all([
+      banco('origens_por_dia', `select=dia,origem,novos_contatos,chegaram_ao_convite,agenciados,cadastros&dia=gte.${de}&dia=lte.${ate}`),
+      banco('agenciados_movimento_por_categoria', `select=categoria,entraram,sairam,renovaram,pedidos_de_renovacao,pediram_desvinculo&dia=gte.${de}&dia=lte.${ate}`),
+    ]);
+    const porCat = {};
+    for (const m of movimento) {
+      const c = porCat[m.categoria] || (porCat[m.categoria] = { categoria: m.categoria, entraram: 0, sairam: 0, renovaram: 0, pedidos: 0, pediramSair: 0 });
+      c.entraram += m.entraram; c.sairam += m.sairam; c.renovaram += m.renovaram;
+      c.pedidos += m.pedidos_de_renovacao; c.pediramSair += m.pediram_desvinculo;
+    }
+    return { de, ate, dias: porDia(origens), movimento: Object.values(porCat) };
   },
 
   async '/api/dia'(q) {
@@ -185,6 +195,18 @@ const ROTAS = {
       dia, resumo: porDia(origens)[0] || null, iniciados, porEtapa: contarPor(iniciados, 'etapa'),
       eventos: contarPor(eventos, 'evento'), agenciamentos, movimento,
     };
+  },
+
+  // Ficha de uma pessoa: dados, atendimentos e linha do tempo (eventos).
+  async '/api/pessoa'(q) {
+    const id = q.get('id') || '';
+    if (!/^[0-9a-f-]{36}$/.test(id)) return { erro: 'pessoa inválida' };
+    const [ficha, atendimentos, eventos] = await Promise.all([
+      banco('creators', `select=id,nome,tiktok,whatsapp,email,etapa,atendimento,origem,categoria,cadastro,agenciamento,acesso,primeiro_contato,ultima_mensagem,cadastro_em&id=eq.${id}&limit=1`),
+      banco('atendimentos', `select=etapa,situacao,origem,inicio_em,ultima_mensagem_em,prazo_em,mensagens,proximo_passo,resumo,encerramento&creator_id=eq.${id}&order=inicio_em.desc&limit=10`),
+      banco('eventos', `select=data,evento,etapa,resumo&creator_id=eq.${id}&order=data.desc&limit=40`),
+    ]);
+    return { ficha: ficha[0] || null, atendimentos, eventos };
   },
 
   async '/api/retencao'() {

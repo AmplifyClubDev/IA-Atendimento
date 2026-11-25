@@ -1,7 +1,7 @@
 // Início: hoje, um período escolhido (dias, mês ou datas) com métrica e tipo de gráfico, o funil e o Partner Center.
 // Clicar num dia do gráfico (ou da tabela) abre tudo sobre aquele dia.
 import { html, useState } from '../../vendor/preact-htm.js';
-import { Titulo, Numero, Estado, Selo, Abas, useDados, fmt } from '../ui.js';
+import { Titulo, Numero, Estado, Selo, Abas, Icone, useDados, fmt } from '../ui.js';
 import { piorEstado } from './Maquina.js';
 
 const hojeSP = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -73,10 +73,10 @@ export function InicioPage({ saude }) {
     <${Estado} ...${geral} />
     ${g && html`
       <div class="grade">
-        <${Numero} valor=${fmt.n(hoje.contatos)} rotulo="Contatos hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.contatos) : ''} href=${'#/dia/' + hojeSP()} />
-        <${Numero} valor=${fmt.n(hoje.convites)} rotulo="Chegaram ao convite hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.convites) : ''} href=${'#/dia/' + hojeSP()} />
-        <${Numero} valor=${fmt.n(hoje.agenciados)} rotulo="Agenciamentos hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.agenciados) : ''} href=${'#/dia/' + hojeSP()} />
-        <${Numero} valor=${fmt.n(hoje.cadastros)} rotulo="Cadastros hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.cadastros) : ''} href=${'#/dia/' + hojeSP()} />
+        <${Numero} cor="azul" icone="conversa" valor=${fmt.n(hoje.contatos)} rotulo="Contatos hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.contatos) : ''} href=${'#/dia/' + hojeSP()} />
+        <${Numero} cor="roxo" icone="convite" valor=${fmt.n(hoje.convites)} rotulo="Chegaram ao convite hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.convites) : ''} href=${'#/dia/' + hojeSP()} />
+        <${Numero} cor="rosa" icone="trofeu" valor=${fmt.n(hoje.agenciados)} rotulo="Agenciamentos hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.agenciados) : ''} href=${'#/dia/' + hojeSP()} />
+        <${Numero} cor="verde" icone="check" valor=${fmt.n(hoje.cadastros)} rotulo="Cadastros hoje" extra=${ontem ? 'Ontem: ' + fmt.n(ontem.cadastros) : ''} href=${'#/dia/' + hojeSP()} />
         <a class="cartao numero link" href="#/aovivo">
           <div class="valor" style="font-size:20px;padding:6px 0"><span class="aovivo-status" style="margin:0"><span class="pulso"></span>Ao vivo</span></div>
           <div class="rotulo">Quem está sendo atendido agora</div>
@@ -114,6 +114,29 @@ export function InicioPage({ saude }) {
       ${p && html`<${Grafico} dias=${p.dias} metrica=${metrica} tipo=${tipo} />`}
       <p class="dica">Clique num dia para ver quem entrou, as etapas, os agenciamentos e tudo que aconteceu.</p>
     </div>
+
+    ${g && html`
+      <div class="duas">
+        <div class="cartao secao"><h2><${Icone} nome="diamante" tamanho=${16} /> Agenciados por categoria</h2>
+          <div class="piramide">
+            ${['Diamond', 'Gold', 'Silver', 'Start', 'Sem GMV'].map((cat, i) => {
+              const c = g.categorias.find((x) => x.categoria === cat);
+              return c ? html`<div class=${'degrau ' + cat.replace(' ', '')} style=${`width:${46 + i * 13}%`}>
+                <span>${cat}</span><span>${fmt.n(c.agenciados)} <small>· ${fmt.rs(c.gmv)}</small></span></div>` : null;
+            })}
+          </div>
+          <p class="dica" style="text-align:center">Start até R$ 5 mil · Silver a partir de R$ 5 mil · Gold R$ 30 mil · Diamond R$ 100 mil (GMV do nível no Partner Center)</p>
+        </div>
+        <div class="cartao secao"><h2><${Icone} nome="renovar" tamanho=${16} /> No período, por categoria</h2>
+          ${p && p.movimento.length ? html`<div class="planilha" style="max-height:300px"><table>
+            <thead><tr><th>Categoria</th><th>Entraram</th><th>Saíram</th><th>Renovaram</th><th>Pedidos de renovação</th><th>Pediram para sair</th></tr></thead>
+            <tbody>${['Diamond', 'Gold', 'Silver', 'Start', 'Sem GMV'].map((cat) => p.movimento.find((m) => m.categoria === cat)).filter(Boolean).map((m) => html`<tr>
+              <td><b class=${'cat ' + m.categoria}>${m.categoria}</b></td><td class="num">${fmt.n(m.entraram)}</td><td class="num">${fmt.n(m.sairam)}</td>
+              <td class="num">${fmt.n(m.renovaram)}</td><td class="num">${fmt.n(m.pedidos)}</td><td class="num">${fmt.n(m.pediramSair)}</td></tr>`)}</tbody>
+          </table></div>` : html`<div class="vazio">Sem movimento nesse período.</div>`}
+          <p class="dica">O movimento por categoria é registrado desde 23/11/2026.</p>
+        </div>
+      </div>`}
 
     ${g && html`
       <div class="duas">

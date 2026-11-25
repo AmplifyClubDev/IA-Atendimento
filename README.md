@@ -8,8 +8,8 @@ Visual na linha do Amplify Hub (Inter, azul da marca, fundo claro); o conteúdo 
 
 | Rota | Página | O que mostra |
 |---|---|---|
-| `#/` | Início | Hoje (e ontem); **período** à escolha (7/30/90 dias, mês ou datas), métrica e tipo de gráfico (barras, linha, tabela); funil; Partner Center |
-| `#/aovivo` | Ao vivo | Quem está sendo atendido agora: quadro por etapa (ou lista), cor pelo tempo da última mensagem, destaque de quem mandou mensagem nova, e o que a máquina acabou de fazer. Atualiza a cada 15 s |
+| `#/` | Início | Hoje (e ontem); **período** à escolha (7/30/90 dias, mês ou datas), métrica e tipo de gráfico (barras, linha, tabela); pirâmide de agenciados por categoria (Start a Diamond, com GMV) e movimento do período por categoria; funil; Partner Center |
+| `#/aovivo` | Ao vivo | Quem está sendo atendido agora: **Destaques** (caixa de entrada + ficha da pessoa com contato, jornada, próximo passo e linha do tempo; segue sozinha quem falou por último), quadro por etapa ou lista, cor pelo tempo da última mensagem, destaque de quem mandou mensagem nova, e o que a máquina acabou de fazer. Atualiza a cada 15 s |
 | `#/dia/AAAA-MM-DD` | Um dia | Clicando num dia: contatos, origem, quem começou e onde está agora, agenciamentos, movimento no Partner Center, eventos |
 | `#/maquina` | Saúde da máquina | As 3 pontes (online, renovando sozinha, precisa de login), Bia, Cadastro, última coleta, conferência com o TikTok |
 | `#/atendimento` | Atendimento | Conversas da Bia como planilha: etapa, situação, origem, última mensagem, próximo passo |
@@ -33,3 +33,8 @@ OS_ENV_FILE=/caminho/fora/do/projeto/amplify-os.env node server.mjs   # http://1
 O arquivo tem `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`. Nunca colocar esse arquivo nesta pasta (ela sincroniza com a nuvem).
 
 Testes: `npm test`.
+
+## Ainda falta
+
+- Foto de perfil: 253 pessoas têm foto, guardada pelo Cadastro (`foto_perfil_referencia` = `publico/<id>`), sem link público. Por enquanto o avatar usa as iniciais.
+- Login Google (`@amplifyugc.co`), times e permissões; publicação no Railway.
