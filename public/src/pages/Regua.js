@@ -3,8 +3,8 @@
 import { html, useState } from '../../vendor/preact-htm.js';
 import { Titulo, Numero, Estado, Planilha, Abas, Selo, Etiqueta, useDados, fmt } from '../ui.js';
 
-const ETAPA = { semana: '7 dias antes', lembrete: 'Lembrete', hoje: 'No dia', confirmada: 'Renovou' };
-const COR_ETAPA = { semana: 'azul', lembrete: 'laranja', hoje: 'rosa', confirmada: 'verde' };
+const ETAPA = { convite: 'Convite para renovar', semana: '7 dias antes', lembrete: 'Lembrete', hoje: 'No dia', confirmada: 'Renovou' };
+const COR_ETAPA = { convite: 'roxo', semana: 'azul', lembrete: 'laranja', hoje: 'rosa', confirmada: 'verde' };
 const SITUACAO = { previsto: 'atencao', enviado: 'ok', falhou: 'fora', cancelado: 'neutro' };
 
 export function ReguaPage() {
@@ -22,6 +22,7 @@ export function ReguaPage() {
     { chave: 'etapa', titulo: 'Etapa', render: (l) => html`<${Etiqueta} texto=${ETAPA[l.etapa] || l.etapa} cor=${COR_ETAPA[l.etapa]} />` },
     { chave: 'contrato_fim', titulo: 'Vence', render: (l) => fmt.data(l.contrato_fim) },
     { chave: 'dias', titulo: 'Dias', num: true },
+    { chave: 'tipo_contrato', titulo: 'Contrato', render: (l) => (l.tipo_contrato === 'primeiro' ? '1º (2 meses)' : 'Anual') },
     { chave: 'renovacao', titulo: 'TikTok', render: (l) => l.renovacao || '—' },
     { chave: 'template', titulo: 'Template', render: (l) => html`<code>${l.template || '—'}</code>${l.parametros?.length ? ' · ' + l.parametros.join(', ') : ''}` },
     { chave: 'motivo', titulo: 'Situação', render: (l) => (l.motivo ? html`<${Selo} estado="atencao" texto=${l.motivo} />` : html`<${Selo} estado="ok" texto="Pode enviar" />`) },
@@ -42,7 +43,7 @@ export function ReguaPage() {
     <${Estado} ...${estado} />
     ${d && html`
       <div class="grade">
-        <${Numero} cor="verde" icone="convite" valor=${fmt.n(pode.length)} rotulo="Podem receber hoje" extra=${`7 dias: ${porEtapa(pode, 'semana')} · lembrete: ${porEtapa(pode, 'lembrete')} · no dia: ${porEtapa(pode, 'hoje')}`} />
+        <${Numero} cor="verde" icone="convite" valor=${fmt.n(pode.length)} rotulo="Podem receber hoje" extra=${`1º contrato: ${pode.filter((r) => r.tipo_contrato === 'primeiro').length} · anual: ${pode.filter((r) => r.tipo_contrato === 'anual').length}`} />
         <${Numero} cor="laranja" icone="relogio" valor=${fmt.n(segurado.length)} rotulo="Segurados (com motivo)" />
         <${Numero} cor="azul" icone="check" valor=${fmt.n(previstos.length)} rotulo="Na fila, aguardando o envio ser ligado" />
         <${Numero} cor="escuro" icone="telefone" valor=${fmt.n(segurado.filter((r) => r.motivo === 'Sem telefone').length)} rotulo="Sem telefone" />
@@ -54,6 +55,5 @@ export function ReguaPage() {
       ${aba === 'fila'
         ? html`<${Planilha} linhas=${d.fila} colunas=${colunasFila} busca=${busca} camposBusca=${['nome', 'tiktok', 'telefone']} />`
         : html`<${Planilha} linhas=${aba === 'pode' ? pode : segurado} colunas=${colunasRegua} busca=${busca} camposBusca=${['nome', 'tiktok', 'telefone']} />`}
-      <p class="dica">Régua: 7 dias antes (primeiro_contato_contrato) · faltando 1 a 3 dias (contrato_acompanhamento) · no dia (hoje_acompanhamento).
-        Só entra quem tem o pedido de renovação aguardando aceite no TikTok e telefone. Cada etapa sai uma vez por contrato.</p>`}`;
+      <p class="dica">Régua: uma mensagem quando faltam de 7 a 1 dias, perguntando se a pessoa quer renovar. Template pelo tipo de contrato: renovacao_primeiro_contrato (fim dos 2 meses iniciais) ou renovacao_contrato_anual. Cada contrato recebe uma vez só.</p>`}`;
 }
