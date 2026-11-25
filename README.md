@@ -1,0 +1,33 @@
+# Amplify OS
+
+Painel interno da Amplify **só de automações e processos**: atendimento da Bia, saúde da máquina (pontes do TikTok,
+Bia, Cadastro, coleta do Partner Center), renovação de contrato e agenciados com GMV.
+Visual na linha do Amplify Hub (Inter, azul da marca, fundo claro); o conteúdo é todo novo.
+
+## Páginas
+
+| Rota | Página | O que mostra |
+|---|---|---|
+| `#/` | Início | Contatos, convites, agenciamentos e cadastros de hoje (e ontem), últimos 14 dias, funil por etapa, resumo do Partner Center |
+| `#/maquina` | Saúde da máquina | As 3 pontes (online, renovando sozinha, precisa de login), Bia, Cadastro, última coleta, conferência com o TikTok |
+| `#/atendimento` | Atendimento | Conversas da Bia como planilha: etapa, situação, origem, última mensagem, próximo passo |
+| `#/retencao` | Renovação de contrato | Vencem em 7/30 dias, sem pedido, aguardando aceite, aceitas, não aceitas, saindo |
+| `#/agenciados` | Agenciados e GMV | Todos os agenciados com categoria, GMV e contrato; total por categoria |
+
+## Como funciona
+
+- `server.mjs` (Node 22, sem dependências) entrega `public/` e as rotas `/api/*`.
+- Os dados vêm do **banco da Bia** (Supabase), só leitura, pelas telas `public.*` (`partner_center`,
+  `agenciados_renovacao`, `atendimentos`, `origens_por_dia`…). A chave fica **só no servidor**.
+- A saúde das pontes vem do `/health` público de cada uma (`mode`, `precisa_login`) e do `/ready` da Bia.
+- Front em Preact + htm (sem build), como o Hub: `public/src/pages/*.js`.
+- **Sem login ainda:** o servidor só aceita rodar em `127.0.0.1`. Para publicar, falta ligar o login Google.
+
+## Rodar local
+
+```
+OS_ENV_FILE=/caminho/fora/do/projeto/amplify-os.env node server.mjs   # http://127.0.0.1:4180
+```
+O arquivo tem `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`. Nunca colocar esse arquivo nesta pasta (ela sincroniza com a nuvem).
+
+Testes: `npm test`.
