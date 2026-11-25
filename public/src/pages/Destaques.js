@@ -28,7 +28,7 @@ function Ficha({ pessoa }) {
   return html`
     <div class="ficha-grande">
       <div class="ficha-capa">
-        <${Avatar} nome=${nomeReal} tamanho=${72} />
+        <${Avatar} nome=${nomeReal} foto=${pessoa.foto} tamanho=${72} />
         <div style="min-width:0">
           <h2>${nome}</h2>
           <div class="etiquetas"><${Etiqueta} texto=${etapa} /><${Etiqueta} texto=${pessoa.origem || f.origem} />
@@ -90,7 +90,7 @@ export function Destaques({ lista, mudaram, chave }) {
           ${ordenada.map((l) => html`
             <div key=${chave(l)} class=${'conversa' + (alvo && l.pessoa_id === alvo.pessoa_id ? ' selecionada' : '') + (mudaram.has(chave(l)) ? ' mudou' : '')}
               onClick=${() => { setSeguir(false); setEscolhido(l.pessoa_id); }}>
-              <${Avatar} nome=${l.nome} />
+              <${Avatar} nome=${l.nome} foto=${l.foto} />
               <div class="meio">
                 <b>${l.nome || 'Ainda sem nome'}</b>
                 <div class="etiquetas" style="margin:3px 0"><${Etiqueta} texto=${l.etapa} /><${Etiqueta} texto=${l.origem} /></div>

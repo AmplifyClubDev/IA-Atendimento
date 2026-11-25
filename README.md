@@ -21,6 +21,7 @@ Visual na linha do Amplify Hub (Inter, azul da marca, fundo claro); o conteúdo 
 - `server.mjs` (Node 22, sem dependências) entrega `public/` e as rotas `/api/*`.
 - Os dados vêm do **banco da Bia** (Supabase), só leitura, pelas telas `public.*` (`partner_center`,
   `agenciados_renovacao`, `atendimentos`, `origens_por_dia`…). A chave fica **só no servidor**.
+- **Fotos de perfil:** as 253 fotos do formulário ficam no bucket privado `cadastro-privado`. O servidor lê o caminho pela tela `public.creators_foto` (só o sistema lê), busca a foto com a chave dele e entrega em `/api/foto/<id>`. A foto nunca fica pública.
 - A saúde das pontes vem do `/health` público de cada uma (`mode`, `precisa_login`) e do `/ready` da Bia.
 - Front em Preact + htm (sem build), como o Hub: `public/src/pages/*.js`.
 - **Sem login ainda:** o servidor só aceita rodar em `127.0.0.1`. Para publicar, falta ligar o login Google.
@@ -36,5 +37,4 @@ Testes: `npm test`.
 
 ## Ainda falta
 
-- Foto de perfil: 253 pessoas têm foto, guardada pelo Cadastro (`foto_perfil_referencia` = `publico/<id>`), sem link público. Por enquanto o avatar usa as iniciais.
 - Login Google (`@amplifyugc.co`), times e permissões; publicação no Railway.

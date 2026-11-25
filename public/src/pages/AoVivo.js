@@ -1,6 +1,6 @@
 // Ao vivo: quem está sendo atendido agora, em que etapa, e o que acabou de acontecer. Atualiza a cada 15 s.
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
-import { Titulo, Estado, Abas, Selo, Numero, useDados, fmt } from '../ui.js';
+import { Titulo, Estado, Abas, Selo, Numero, Avatar, useDados, fmt } from '../ui.js';
 import { Destaques } from './Destaques.js';
 
 const ETAPAS = ['Conhecer', 'Qualificação', 'Formulário', 'Validação', 'Convite', 'Cadastro confirmado'];
@@ -101,7 +101,7 @@ export function AoVivoPage() {
           ${d.eventos.length ? d.eventos.map((e) => html`
             <div class="feed-item">
               <div class="feed-topo"><${Selo} estado=${/falha|erro/i.test(e.evento) ? 'fora' : /confirmado|entregue|aceito/i.test(e.evento) ? 'ok' : 'neutro'} texto=${e.evento} /><span class="tempo">${ha(e.data)}</span></div>
-              <div class="feed-quem">${e.nome || e.whatsapp || 'Sem nome'}${e.etapa ? ' · ' + e.etapa : ''}</div>
+              <div class="feed-quem" style="display:flex;gap:8px;align-items:center"><${Avatar} nome=${e.nome} foto=${e.foto} tamanho=${24} canal=${false} />${e.nome || e.whatsapp || 'Sem nome'}${e.etapa ? ' · ' + e.etapa : ''}</div>
             </div>`) : html`<div class="vazio">Nada nas últimas 3 horas.</div>`}
         </aside>
       </div>`}`}`;

@@ -72,6 +72,26 @@ const comFusoSP = (v) => (v && !/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? `${v}-03:00` : 
 const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const texto = (v, max = 80) => String(v || '').trim().slice(0, max);
 
+// Fotos de perfil: caminho no bucket privado "cadastro-privado", por pessoa. Lista em memória por 10 min.
+const BUCKET_FOTOS = 'cadastro-privado';
+let fotos = { em: 0, mapa: new Map() };
+async function mapaFotos() {
+  if (Date.now() - fotos.em < 600000) return fotos.mapa;
+  const linhas = await banco('creators_foto', 'select=id,foto_ref').catch(() => null);
+  if (linhas) fotos = { em: Date.now(), mapa: new Map(linhas.map((l) => [l.id, l.foto_ref])) };
+  return fotos.mapa;
+}
+const CAMINHO_FOTO = /^publico\/[0-9a-f-]{36}\/foto_perfil\/[0-9a-f]{64}\.jpg$/;
+async function lerFoto(id) {
+  const ref = (await mapaFotos()).get(id);
+  if (!ref || !CAMINHO_FOTO.test(ref)) return null;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/${BUCKET_FOTOS}/${ref}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) return null;
+  const dados = Buffer.from(await r.arrayBuffer());
+  return dados.length <= 5 * 1024 * 1024 ? dados : null;
+}
+
 // Nome, @ e WhatsApp da ficha da pessoa (o atendimento só tem o nome depois que ela informa).
 async function comFicha(linhas) {
   const ids = [...new Set(linhas.map((l) => l.creator_id).filter((v) => /^[0-9a-f-]{36}$/.test(v || '')))];
@@ -86,6 +106,7 @@ async function comFicha(linhas) {
     l.tiktok = l.tiktok || f.tiktok || null;
     l.whatsapp = f.whatsapp || null;
     l.pessoa_id = l.creator_id || null;
+    l.foto = l.creator_id && (await mapaFotos()).has(l.creator_id) ? `/api/foto/${l.creator_id}` : null;
     delete l.creator_id;
   }
   return linhas;
@@ -237,6 +258,13 @@ const servidor = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (req.method !== 'GET') return responder(res, 405, { erro: 'só leitura' });
+    const foto = url.pathname.match(/^\/api\/foto\/([0-9a-f-]{36})$/);
+    if (foto) {
+      const dados = await lerFoto(foto[1]);
+      if (!dados) return responder(res, 404, { erro: 'sem foto' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(dados);
+    }
     const rota = ROTAS[url.pathname];
     if (rota) return responder(res, 200, await rota(url.searchParams));
     if (url.pathname.startsWith('/api/')) return responder(res, 404, { erro: 'rota não existe' });

@@ -193,3 +193,4 @@ button.cartao { font: inherit; color: inherit; width: 100%; }
 .degrau.SemGMV { background: linear-gradient(90deg, #8d97ad, #b6bdcc); }
 .secao h2 { display: flex; align-items: center; gap: 8px; }
 .secao h2 svg { color: var(--brand); }
+.avatar img { position: absolute; inset: 0; }

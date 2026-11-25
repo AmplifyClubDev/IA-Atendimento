@@ -83,7 +83,8 @@ export function Avatar({ nome, foto, tamanho = 40, canal = true }) {
   let h = 0; for (const c of texto) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const fundo = iniciais ? CORES_AVATAR[h % CORES_AVATAR.length] : '#9aa6bf';
   return html`<span class="avatar" style=${`width:${tamanho}px;height:${tamanho}px;font-size:${Math.round(tamanho * 0.38)}px;background:${fundo}`}>
-    ${foto ? html`<img src=${foto} alt="" />` : iniciais || html`<${Icone} nome="pessoa" tamanho=${Math.round(tamanho * 0.5)} />`}${canal ? html`<i class="canal-wpp"></i>` : null}</span>`;
+    ${iniciais || html`<${Icone} nome="pessoa" tamanho=${Math.round(tamanho * 0.5)} />`}
+    ${foto ? html`<img src=${foto} alt="" loading="lazy" onError=${(e) => { e.target.style.display = 'none'; }} />` : null}${canal ? html`<i class="canal-wpp"></i>` : null}</span>`;
 }
 
 // Etiquetas coloridas por etapa, origem ou categoria.
