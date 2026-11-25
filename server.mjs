@@ -72,6 +72,31 @@ const comFusoSP = (v) => (v && !/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? `${v}-03:00` : 
 const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const texto = (v, max = 80) => String(v || '').trim().slice(0, max);
 
+// Nome, @ e WhatsApp da ficha da pessoa (o atendimento só tem o nome depois que ela informa).
+async function comFicha(linhas) {
+  const ids = [...new Set(linhas.map((l) => l.creator_id).filter((v) => /^[0-9a-f-]{36}$/.test(v || '')))];
+  const fichas = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const lote = await banco('creators', `select=id,nome,tiktok,whatsapp,etapa&id=in.(${ids.slice(i, i + 100).join(',')})`);
+    for (const f of lote) fichas.set(f.id, f);
+  }
+  for (const l of linhas) {
+    const f = fichas.get(l.creator_id) || {};
+    l.nome = l.nome || f.nome || null;
+    l.tiktok = l.tiktok || f.tiktok || null;
+    l.whatsapp = f.whatsapp || null;
+    delete l.creator_id;
+  }
+  return linhas;
+}
+
+// Um dia de São Paulo (AAAA-MM-DD) em instantes UTC: [00:00, 24:00) no fuso -03:00.
+const DIA_OK = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+function faixaDoDia(dia) {
+  const inicio = new Date(`${dia}T00:00:00-03:00`);
+  return [inicio.toISOString(), new Date(inicio.getTime() + 86400000).toISOString()];
+}
+
 const ROTAS = {
   async '/api/saude'() {
     const [pontes, bia, cadastro, conferencia, ultimo] = await Promise.all([
@@ -122,21 +147,44 @@ const ROTAS = {
     const busca = texto(q.get('q')).replace(/[^\p{L}\p{N}._@ -]/gu, '');
     if (busca) filtros.push(`or=(nome.ilike.*${encodeURIComponent(busca)}*,tiktok.ilike.*${encodeURIComponent(busca.replace(/^@/, ''))}*)`);
     const [linhas, todos] = await Promise.all([banco('atendimentos', filtros.join('&')), banco('atendimentos', 'select=situacao')]);
-    // Nome, @ e WhatsApp da ficha da pessoa (o atendimento só tem o nome depois que ela informa).
-    const ids = [...new Set(linhas.map((l) => l.creator_id).filter((v) => /^[0-9a-f-]{36}$/.test(v || '')))];
-    const fichas = new Map();
-    for (let i = 0; i < ids.length; i += 100) {
-      const lote = await banco('creators', `select=id,nome,tiktok,whatsapp&id=in.(${ids.slice(i, i + 100).join(',')})`);
-      for (const f of lote) fichas.set(f.id, f);
-    }
-    for (const l of linhas) {
-      const f = fichas.get(l.creator_id) || {};
-      l.nome = l.nome || f.nome || null;
-      l.tiktok = l.tiktok || f.tiktok || null;
-      l.whatsapp = f.whatsapp || null;
-      delete l.creator_id;
-    }
+    await comFicha(linhas);
     return { linhas, situacoes: contarPor(todos, 'situacao') };
+  },
+
+  async '/api/aovivo'() {
+    const desde = new Date(Date.now() - 3 * 3600000).toISOString();
+    const [atendendo, eventos] = await Promise.all([
+      banco('atendimentos', 'select=creator_id,nome,tiktok,etapa,situacao,origem,inicio_em,ultima_mensagem_em,prazo_em,mensagens,proximo_passo,resumo&situacao=eq.Em%20atendimento&order=ultima_mensagem_em.desc.nullslast'),
+      banco('eventos', `select=creator_id,data,evento,etapa,resumo&data=gte.${desde}&order=data.desc&limit=80`),
+    ]);
+    await Promise.all([comFicha(atendendo), comFicha(eventos)]);
+    return { atendendo, eventos, geradoEm: new Date().toISOString() };
+  },
+
+  async '/api/periodo'(q) {
+    const de = DIA_OK.test(q.get('de') || '') ? q.get('de') : diasAtras(30);
+    const ate = DIA_OK.test(q.get('ate') || '') ? q.get('ate') : diasAtras(0);
+    const origens = await banco('origens_por_dia',
+      `select=dia,origem,novos_contatos,chegaram_ao_convite,agenciados,cadastros&dia=gte.${de}&dia=lte.${ate}`);
+    return { de, ate, dias: porDia(origens) };
+  },
+
+  async '/api/dia'(q) {
+    const dia = q.get('dia') || '';
+    if (!DIA_OK.test(dia)) return { erro: 'dia inválido' };
+    const [ini, fim] = faixaDoDia(dia);
+    const [origens, iniciados, eventos, agenciamentos, movimento] = await Promise.all([
+      banco('origens_por_dia', `select=dia,origem,novos_contatos,chegaram_ao_convite,agenciados,cadastros&dia=eq.${dia}`),
+      banco('atendimentos', `select=creator_id,nome,tiktok,etapa,situacao,origem,inicio_em,ultima_mensagem_em,mensagens,proximo_passo&inicio_em=gte.${ini}&inicio_em=lt.${fim}&order=inicio_em.asc`),
+      banco('eventos', `select=evento&data=gte.${ini}&data=lt.${fim}`),
+      banco('agenciamentos', `select=nome,tiktok,situacao,confirmado_em,fonte&confirmado_em=gte.${ini}&confirmado_em=lt.${fim}&order=confirmado_em.asc`),
+      banco('agenciados_movimento', `select=quando,tipo,tiktok,categoria,gmv_nivel&dia=eq.${dia}&order=quando.asc`),
+    ]);
+    await comFicha(iniciados);
+    return {
+      dia, resumo: porDia(origens)[0] || null, iniciados, porEtapa: contarPor(iniciados, 'etapa'),
+      eventos: contarPor(eventos, 'evento'), agenciamentos, movimento,
+    };
   },
 
   async '/api/retencao'() {

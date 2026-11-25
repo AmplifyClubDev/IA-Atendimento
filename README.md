@@ -8,7 +8,9 @@ Visual na linha do Amplify Hub (Inter, azul da marca, fundo claro); o conteúdo 
 
 | Rota | Página | O que mostra |
 |---|---|---|
-| `#/` | Início | Contatos, convites, agenciamentos e cadastros de hoje (e ontem), últimos 14 dias, funil por etapa, resumo do Partner Center |
+| `#/` | Início | Hoje (e ontem); **período** à escolha (7/30/90 dias, mês ou datas), métrica e tipo de gráfico (barras, linha, tabela); funil; Partner Center |
+| `#/aovivo` | Ao vivo | Quem está sendo atendido agora: quadro por etapa (ou lista), cor pelo tempo da última mensagem, destaque de quem mandou mensagem nova, e o que a máquina acabou de fazer. Atualiza a cada 15 s |
+| `#/dia/AAAA-MM-DD` | Um dia | Clicando num dia: contatos, origem, quem começou e onde está agora, agenciamentos, movimento no Partner Center, eventos |
 | `#/maquina` | Saúde da máquina | As 3 pontes (online, renovando sozinha, precisa de login), Bia, Cadastro, última coleta, conferência com o TikTok |
 | `#/atendimento` | Atendimento | Conversas da Bia como planilha: etapa, situação, origem, última mensagem, próximo passo |
 | `#/retencao` | Renovação de contrato | Vencem em 7/30 dias, sem pedido, aguardando aceite, aceitas, não aceitas, saindo |

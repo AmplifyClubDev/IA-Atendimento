@@ -25,8 +25,8 @@ export const fmt = {
 };
 
 const MENU = [
-  ['VISÃO', [['#/', 'Início'], ['#/maquina', 'Saúde da máquina']]],
-  ['AQUISIÇÃO', [['#/atendimento', 'Atendimento']]],
+  ['VISÃO', [['#/', 'Início'], ['#/aovivo', 'Ao vivo'], ['#/maquina', 'Saúde da máquina']]],
+  ['AQUISIÇÃO', [['#/atendimento', 'Conversas']]],
   ['RETENÇÃO', [['#/retencao', 'Renovação de contrato'], ['#/agenciados', 'Agenciados e GMV']]],
 ];
 
