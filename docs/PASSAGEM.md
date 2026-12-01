@@ -46,18 +46,17 @@ RAILWAY_TOKEN=<token do projeto> railway up /tmp/deploy/renovacao --path-as-root
 
 ## 3. Contas e acessos que precisam trocar de dono
 
-**Só o Vitor (ou um admin) consegue fazer isto. Fazer antes de desativar as contas dele**, senão algo para.
+**Já OK (confirmado pelo Vitor em 01/12):** o token do Chatwoot, os alertas das pontes e o login do Partner Center rodam no Railway com contas da empresa; não dependem dele.
+
+Falta só o Vitor (ou um admin) fazer o que está abaixo, antes de desativarem as contas dele.
 
 | Onde | O que fazer | Risco se não fizer |
 |---|---|---|
 | GitHub `AmplifyClubDev` | Passar a administração para outra pessoa | Ninguém consegue gerenciar os repositórios |
 | Railway | Passar a administração do projeto; **revogar os tokens de projeto criados pelo Vitor** | Perder o controle do deploy |
 | Supabase | Passar a administração; **revogar o token pessoal (`sbp_…`) do Vitor** | Perder o acesso ao banco |
-| Chatwoot | Conferir **de qual usuário é o `CHATWOOT_API_TOKEN`** (variável compartilhada). Se for do Vitor, trocar por um usuário/token da empresa **antes** de apagar o usuário dele | **A Bia e o serviço de renovação param de responder** |
 | OpenAI (`OPENAI_API_KEY`, Bia e renovação) | Conferir de quem é a conta/cobrança | A IA para |
 | Meta / WhatsApp Business (WABA da caixa 3, …4456) | Admin do Business Manager; os templates `renovacao_contrato` e `renovacao_confirmada` estão lá | Não dá para editar templates |
-| TikTok Partner Center | Saber **qual e-mail faz o login das pontes**. Quando uma ponte pede login de verdade, alguém precisa entrar com esse e-mail | As pontes param (convite, vínculo, pré-validação) |
-| Alertas das pontes (serviço Cadastro) | Trocar `ALERTA_EMAIL` e `TELEGRAM_CHAT_ID` (e `TELEGRAM_THREAD_ID`) para quem vai cuidar | Ninguém fica sabendo quando uma ponte cai ou pede login |
 | n8n | Passar o acesso; o fluxo de renovação `uA9Wlh6y3ylKCSU8` **ainda envia** pela caixa 3 (18h–23h30) | Ver o item 16 abaixo |
 | Gmail do Cadastro (`GMAIL_*`, `SMTP_*`) | Conferir de quem é a conta remetente | Os códigos de e-mail do formulário param |
 
