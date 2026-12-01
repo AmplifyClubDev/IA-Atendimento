@@ -56,6 +56,7 @@ Aqui estão as duas máquinas do atendimento: **aquisição** (lead vira agencia
 | Cadastro e pontes | sim | — |
 
 Detalhes e decisões: `docs/renovacao/` (fases B, D e E; auditoria) e `docs/pontes-sessao-automatica.md`.
+Regras da Bia: `docs/bia/constituicao.md` (constituição) e `docs/bia/contexto-ativo.md` (export dos cards ativos no Supabase).
 
 ## Branches
 
