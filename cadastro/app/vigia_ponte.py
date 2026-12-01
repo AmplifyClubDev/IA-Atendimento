@@ -87,15 +87,16 @@ class VigiaPonte:
     def _voltou(self, agora):
         fora = _duracao(agora - self.caida_desde)
         if self.botao_enviado:
-            self.alertar(f"✅ Ponte do TikTok ({self.nome}) de volta — atendimento normalizado",
+            self.alertar(f"✅ Ponte do TikTok ({self.nome}) voltou ao estado pronto",
                          f"A ponte {self.nome} voltou ao estado pronto às {_hora(agora)}.\n\n"
                          f"Tempo desde a primeira falha observada: {fora}. Isso não comprova novo login.\n" + self._evidencia(),
-                         titulo="Tudo certo de novo", selo="PONTE NO AR", cor="#1f9d55")
+                         titulo="Ponte voltou ao estado pronto", selo="ESTADO PRONTO", cor="#1f9d55")
         elif self.falhas >= self.confirmacoes:
-            self.alertar(f"🔄 Ponte do TikTok ({self.nome}) renovou sozinha — nada a fazer",
+            self.alertar(f"🔄 Ponte do TikTok ({self.nome}) voltou ao estado pronto",
                          f"A falha foi observada às {_hora(self.caida_desde)}; o estado pronto voltou às "
-                         f"{_hora(agora)}. Intervalo observado: {fora}.\n" + self._evidencia(),
-                         titulo="Renovou sozinha", selo="SÓ PARA SABER", cor="#1f6fd9")
+                         f"{_hora(agora)}. Intervalo observado: {fora}. "
+                         "Isso não comprova reconexão automática nem atendimento normalizado.\n" + self._evidencia(),
+                         titulo="Ponte voltou ao estado pronto", selo="ESTADO PRONTO", cor="#1f6fd9")
 
     def checar(self, agora=None):
         agora = time.time() if agora is None else agora
@@ -148,9 +149,9 @@ class VigiaPonte:
         self.alertar(assunto, motivo + "\n\n" + self._evidencia() + "\n\n"
                      + "Impacto: esta etapa do atendimento pode ficar parada enquanto a ponte não estiver pronta.",
                      titulo=f"A ponte {self.nome} precisa de você", selo="AÇÃO NECESSÁRIA", cor="#d93a3a",
-                     passos=["Clique no botão abaixo: a tela de login do TikTok abre direto.",
+                     passos=["Abra o painel abaixo e confira o diagnóstico da ponte.",
                              "Confira se há pedido de login ou desafio. Não refaça o login se a falha for de infraestrutura.",
-                             "Pronto: a ponte se ativa sozinha em até 1 minuto e você recebe outro aviso quando ela voltar."],
+                             "Acompanhe o estado da ponte no painel; o aviso de estado pronto não comprova atendimento ponta a ponta."],
                      botao=("Abrir painel de login" if categoria in {"login", "captcha", "mfa"} else "Abrir diagnóstico da ponte", self.painel))
         return "alertado"
 

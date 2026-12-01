@@ -1,6 +1,29 @@
 """Vigia das pontes: avisos de queda, renovação sozinha e login (25/11/2026)."""
 
 
+def test_ready_sem_prova_nao_promete_recuperacao_com_ou_sem_intervencao():
+    from vigia_ponte import VigiaPonte
+    for intervencao in (False, True):
+        alertas = []
+        estados = iter(["browser_closed", "browser_closed", "ready"])
+        vigia = VigiaPonte("t" * 40, lambda assunto, texto, **visual: alertas.append((assunto, texto, visual)),
+                           nome="Pré-validação", painel="https://cadastro/operacao",
+                           ler=lambda token: {"status": next(estados)}, ler_precisa=lambda: intervencao)
+        for agora in (1000, 1300, 1600):
+            vigia.checar(agora=agora)
+        assunto, texto, visual = alertas[-1]
+        assert "voltou ao estado pronto" in assunto
+        assert visual["titulo"] == "Ponte voltou ao estado pronto"
+        assert "renovou sozinha" not in assunto + visual["titulo"]
+        assert "atendimento normalizado" not in assunto + visual["titulo"]
+        assert "não comprova" in texto
+        if intervencao:
+            passos = " ".join(alertas[0][2]["passos"])
+            assert "diagnóstico" in passos
+            assert "1 minuto" not in passos
+            assert "abre direto" not in passos
+
+
 def _vigia(respostas, precisa=None, **kw):
     from vigia_ponte import VigiaPonte
     respostas, alertas = iter(respostas), []
@@ -17,7 +40,7 @@ def test_vigia_avisa_quando_a_ponte_pede_login_e_quando_volta():
     assert resultados == ["ok", "caida", "alertado", "caida", "caida", "ok", "ok"]  # "busy" com login pendente segue caída
     assert alertas[0][0].startswith("🔴 Ponte do TikTok (Pré-validação) pediu login")
     assert alertas[0][1] == ("Abrir painel de login", "https://cadastro/operacao")
-    assert alertas[1][0].startswith("✅ Ponte do TikTok (Pré-validação) de volta") and len(alertas) == 2
+    assert alertas[1][0] == "✅ Ponte do TikTok (Pré-validação) voltou ao estado pronto" and len(alertas) == 2
 
 
 def test_vigia_so_informa_quando_a_ponte_renova_sozinha():
@@ -26,7 +49,7 @@ def test_vigia_so_informa_quando_a_ponte_renova_sozinha():
     resultados = [vigia.checar(agora=1000 + 300 * i) for i in range(5)]
     assert resultados == ["ok", "caida", "renovando", "renovando", "ok"]
     assert len(alertas) == 1 and alertas[0][1] is None
-    assert alertas[0][0].startswith("🔄 Ponte do TikTok (Pré-validação) renovou sozinha")
+    assert alertas[0][0] == "🔄 Ponte do TikTok (Pré-validação) voltou ao estado pronto"
 
 
 def test_vigia_nao_avisa_oscilacao_de_uma_leitura():
@@ -42,7 +65,7 @@ def test_vigia_manda_o_botao_se_nao_voltar_em_45_min():
     assert resultados[9:] == ["alertado", "ok"]
     assert alertas[0][0].startswith("🔴 Ponte do TikTok (Pré-validação) não voltou sozinha")
     assert alertas[0][1] == ("Abrir painel de login", "https://cadastro/operacao")
-    assert alertas[1][0].startswith("✅ Ponte do TikTok (Pré-validação) de volta") and len(alertas) == 2
+    assert alertas[1][0] == "✅ Ponte do TikTok (Pré-validação) voltou ao estado pronto" and len(alertas) == 2
 
 
 def test_le_precisa_login_do_health_publico():
@@ -76,7 +99,7 @@ def test_vigia_avisa_ponte_em_preparing_parada_no_login():
     assert resultados == ["caida", "alertado", "caida", "ok"]
     assert alertas[0][0] == "🔴 Ponte do TikTok (Pré-validação) com falha — indeterminada"
     assert alertas[0][1] == ("Abrir diagnóstico da ponte", "https://cadastro/operacao")
-    assert alertas[1][0].startswith("✅ Ponte do TikTok (Pré-validação) de volta")
+    assert alertas[1][0] == "✅ Ponte do TikTok (Pré-validação) voltou ao estado pronto"
 
 
 def test_vigia_nao_alarma_preparing_sem_pedido_de_login():
