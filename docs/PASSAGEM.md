@@ -44,21 +44,22 @@ RAILWAY_TOKEN=<token do projeto> railway up /tmp/deploy/renovacao --path-as-root
 - **Atenção na Bia:** o serviço espera a pasta `bia` **dentro** do pacote. Faça `git archive HEAD bia` e depois `railway up <pasta que contém bia> --path-as-root`.
 - **Banco (Supabase `divlvdmsqbwplervsqwu`):** as migrations estão em `bia/sql/`, cada uma com um `test_*.sql`. O teste aplica a migration, confere e desfaz tudo (rodar antes de aplicar).
 
-## 3. Contas e acessos que precisam trocar de dono
+## 3. Contas e acessos
 
-**Já OK (confirmado pelo Vitor em 01/12):** o token do Chatwoot, os alertas das pontes e o login do Partner Center rodam no Railway com contas da empresa; não dependem dele.
+**Já OK (confirmado pelo Vitor em 01/12):**
 
-Falta só o Vitor (ou um admin) fazer o que está abaixo, antes de desativarem as contas dele.
+- Chatwoot, alertas das pontes e login do Partner Center rodam no Railway com contas da empresa.
+- O time já tem acesso a GitHub, Railway, Supabase, n8n e WhatsApp Business.
 
-| Onde | O que fazer | Risco se não fizer |
-|---|---|---|
-| GitHub `AmplifyClubDev` | Passar a administração para outra pessoa | Ninguém consegue gerenciar os repositórios |
-| Railway | Passar a administração do projeto; **revogar os tokens de projeto criados pelo Vitor** | Perder o controle do deploy |
-| Supabase | Passar a administração; **revogar o token pessoal (`sbp_…`) do Vitor** | Perder o acesso ao banco |
-| OpenAI (`OPENAI_API_KEY`, Bia e renovação) | Conferir de quem é a conta/cobrança | A IA para |
-| Meta / WhatsApp Business (WABA da caixa 3, …4456) | Admin do Business Manager; os templates `renovacao_contrato` e `renovacao_confirmada` estão lá | Não dá para editar templates |
-| n8n | Passar o acesso; o fluxo de renovação `uA9Wlh6y3ylKCSU8` **ainda envia** pela caixa 3 (18h–23h30) | Ver o item 16 abaixo |
-| Gmail do Cadastro (`GMAIL_*`, `SMTP_*`) | Conferir de quem é a conta remetente | Os códigos de e-mail do formulário param |
+**Sobra só isto:**
+
+| Onde | O que fazer |
+|---|---|
+| Tokens pessoais do Vitor | Revogar os tokens de projeto do Railway que ele criou e o token pessoal do Supabase (`sbp_…`) |
+| OpenAI (`OPENAI_API_KEY`, Bia e renovação) | Conferir de quem é a conta e a cobrança |
+| Gmail do Cadastro (`GMAIL_*`, `SMTP_*`) | Conferir de quem é a conta que envia os códigos do formulário |
+
+O fluxo de renovação do n8n (`uA9Wlh6y3ylKCSU8`) ainda envia pela caixa 3: ver o item 16 abaixo.
 
 ## 4. O que ficou pendente
 
