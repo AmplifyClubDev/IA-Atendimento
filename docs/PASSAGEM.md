@@ -1,7 +1,6 @@
 # Passagem: atendimento, aquisição e renovação (01/12/2026)
 
-Vitor está saindo da empresa. Este documento diz **onde está tudo**, **o que precisa trocar de dono** e
-**o que ficou pendente**. Nada disto depende do computador dele: todo o código e as decisões estão no GitHub.
+Vitor está saindo da empresa. Este documento diz **onde está tudo** e **o que ficou pendente**. Nada disto depende do computador dele: todo o código e as decisões estão no GitHub.
 
 Comece por aqui:
 
@@ -46,18 +45,7 @@ RAILWAY_TOKEN=<token do projeto> railway up /tmp/deploy/renovacao --path-as-root
 
 ## 3. Contas e acessos
 
-**Já OK (confirmado pelo Vitor em 01/12):**
-
-- Chatwoot, alertas das pontes e login do Partner Center rodam no Railway com contas da empresa.
-- O time já tem acesso a GitHub, Railway, Supabase, n8n e WhatsApp Business.
-
-**Sobra só isto:**
-
-| Onde | O que fazer |
-|---|---|
-| Tokens pessoais do Vitor | Revogar os tokens de projeto do Railway que ele criou e o token pessoal do Supabase (`sbp_…`) |
-| OpenAI (`OPENAI_API_KEY`, Bia e renovação) | Conferir de quem é a conta e a cobrança |
-| Gmail do Cadastro (`GMAIL_*`, `SMTP_*`) | Conferir de quem é a conta que envia os códigos do formulário |
+**Nada a transferir** (confirmado pelo Vitor em 01/12): todas as contas e tokens são da empresa (o e-mail dele também), tudo roda no Railway e o time já tem acesso a GitHub, Railway, Supabase, n8n, WhatsApp Business, OpenAI e Gmail.
 
 O fluxo de renovação do n8n (`uA9Wlh6y3ylKCSU8`) ainda envia pela caixa 3: ver o item 16 abaixo.
 

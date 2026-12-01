@@ -3,7 +3,7 @@
 Reestruturação da OS desenvolvida internamente para implementação e criação de novos projetos.
 Aqui estão as duas máquinas do atendimento: **aquisição** (lead vira agenciado) e **renovação de contrato**.
 
-> **Assumindo o projeto? Comece por [`docs/PASSAGEM.md`](docs/PASSAGEM.md)**: onde está tudo, contas que trocam de dono e pendências.
+> **Assumindo o projeto? Comece por [`docs/PASSAGEM.md`](docs/PASSAGEM.md)**: onde está tudo e o que ficou pendente.
 
 ## As duas máquinas
 
