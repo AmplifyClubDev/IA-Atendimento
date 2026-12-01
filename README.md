@@ -3,6 +3,8 @@
 Reestruturação da OS desenvolvida internamente para implementação e criação de novos projetos.
 Aqui estão as duas máquinas do atendimento: **aquisição** (lead vira agenciado) e **renovação de contrato**.
 
+> **Assumindo o projeto? Comece por [`docs/PASSAGEM.md`](docs/PASSAGEM.md)**: onde está tudo, contas que trocam de dono e pendências.
+
 ## As duas máquinas
 
 ### Aquisição: do lead ao agenciado
@@ -40,6 +42,7 @@ Aqui estão as duas máquinas do atendimento: **aquisição** (lead vira agencia
 | `pontes/` | Pontes do TikTok (Playwright) | "TikTok Agenciamento", "TikTok Pre-validacao", "TikTok Partner Bridge" |
 | `renovacao/` | Serviço de renovação de contrato e Bia dos agenciados (Node 22, sem dependências) | "Renovação de contrato" |
 | `chatwoot/` | Visual do WhatsApp para o Chatwoot | Chatwoot |
+| `amplify-os/` | Painel interno (atendimento ao vivo, saúde da máquina, renovação, agenciados e GMV) | só local por enquanto (falta login Google) |
 | `plugins/` | Plugin do Railway para o Claude Code | local |
 | `docs/` | Estado do atendimento, notas das releases, fases da renovação e auditorias | — |
 
