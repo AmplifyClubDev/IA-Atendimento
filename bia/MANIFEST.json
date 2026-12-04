@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "Dockerfile",
-      "bytes": 1331,
-      "sha256": "afe2074f531a95e050d1e57679a9f1aaa8d69d5689f01614160b1a7e31e3ef69"
+      "bytes": 1359,
+      "sha256": "3ca3827067fa3d3530727d3f009c3ea3181e45b7af667b7279be0dbfadd12126"
     },
     {
       "path": "agenciados_sync.py",

@@ -3,11 +3,31 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import shlex
+import shutil
 
 from recovery_release import RELEASE, verify_release
 
 
 class RecoveryReleaseTests(unittest.TestCase):
+    def test_docker_copy_package_passes_startup_integrity(self):
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as folder:
+            image = Path(folder)
+            for line in (source / 'Dockerfile').read_text().splitlines():
+                if not line.startswith('COPY '):
+                    continue
+                values = shlex.split(line)[1:]
+                destination = image / values[-1]
+                destination.mkdir(parents=True, exist_ok=True)
+                for name in values[:-1]:
+                    path = source / name
+                    if path.is_dir():
+                        shutil.copytree(path, destination, dirs_exist_ok=True)
+                    else:
+                        shutil.copy2(path, destination / path.name)
+            self.assertEqual(verify_release(image)['integrity'], 'verified')
+
     def test_actual_reconciled_package_is_complete(self):
         result = verify_release()
         self.assertEqual(result['integrity'], 'verified')
