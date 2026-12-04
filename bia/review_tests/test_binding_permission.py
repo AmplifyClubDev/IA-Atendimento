@@ -50,13 +50,32 @@ class BindingPermissionTests(unittest.TestCase):
         effect=next(e for e in asked['effects'] if e['operation']=='invite')
         return settle(asked['state'],effect,'failed',confirmed=False,reason=REASON,
                       evidence={'post_attempted':True,'create_accepted':False,'upstream_code':CODE,'http_status':422})
-    def test_permission_failure_blocks_without_retry(self):
+    def test_permission_failure_routes_to_existing_activation_without_retry(self):
+        from lead_validation import QUESTIONS
+        import tutorial_videos
         result=self.failed_journey();cycle=result['state']['cycle']
-        self.assertEqual(cycle['phase'],'blocked');self.assertEqual(cycle['block_reason'],REASON)
-        self.assertEqual(cycle['team_alert']['reason'],REASON)
+        self.assertEqual(cycle['phase'],'validation')
+        self.assertEqual(cycle['bia_validation']['stage'],'activate')
+        self.assertNotIn('block_reason',cycle);self.assertNotIn('team_alert',cycle)
+        self.assertEqual(cycle['real_operations']['invite']['reason'],REASON)
         self.assertFalse(result['effects']);self.assertNotIn('invite_retry',cycle)
         self.assertNotIn('invite_failed_retry',cycle)
-        self.assertIn('não tem permissão',result['reply']);self.assertNotIn('seguidores',result['reply'])
+        self.assertEqual(result['reply'],QUESTIONS['activate'][0])
+        attachment=tutorial_videos.select_attachment(result['reply'],result['buttons'])
+        self.assertEqual(attachment['key'],'activate_shop')
+        self.assertIn('Já está ativo',attachment['caption'])
+    def test_activation_confirmation_keeps_facts_and_does_not_resend_invite(self):
+        from lead_validation import advance, stage
+        import engine
+        result=self.failed_journey();cycle=result['state']['cycle']
+        before=deepcopy(cycle['facts']);receipt=deepcopy(cycle['real_operations']['invite'])
+        advance(cycle,'Já está ativo',engine._clock(cycle['bia_validation']['updated_at']))
+        self.assertEqual(stage(cycle),'gmv')
+        self.assertIs(cycle['facts']['shop_ativo_declarado'],True)
+        for key,value in before.items():
+            if key!='shop_ativo_declarado':self.assertEqual(cycle['facts'][key],value)
+        self.assertEqual(cycle['real_operations']['invite'],receipt)
+        self.assertFalse(result['effects'])
     def test_repeat_result_does_not_send_or_retry(self):
         result=self.failed_journey();state=result['state']
         effect=next(e for e in state['effects'].values() if e['operation']=='invite')
