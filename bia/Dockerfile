@@ -22,3 +22,5 @@ COPY answer_engine.py amplify_answer_profile.py real_answer_adapter.py turn_mean
 COPY chat_declarations.py ./
 COPY gmv_normalization.py ./
 COPY agenciados_sync.py ./
+COPY unlink_flow.py recovery_release.py MANIFEST.json Dockerfile ./
+COPY ops/ ./ops/

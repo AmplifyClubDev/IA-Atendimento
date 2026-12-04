@@ -7,8 +7,14 @@ from forms import register_forms
 
 
 def create_app(settings=None):
+    from recovery_release import verify_release
+    release = verify_release()
+    import unlink_flow
+    unlink_flow.install()
     settings = load_settings() if settings is None else settings
     app = create_server(settings=settings)
+    app.extensions['bia_recovery_release'] = release
+    print('[bia-recovery] ' + __import__('json').dumps(release, sort_keys=True), flush=True)
     settings = app.extensions['v5_settings']
     app.extensions['v5_data_gateway'] = Gateway(settings)
     app.extensions['v5_real_executor'].retention_cleanup = app.extensions['v5_data_gateway'].cleanup_retention

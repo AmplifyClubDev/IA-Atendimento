@@ -3334,9 +3334,18 @@ def resolve_tiktok_result(session, effect_id, result, *, now=None, operation_pol
     effects, reply = [], ""
     retry = cycle.get("invite_retry") or {}
     if operation == "invite" and status == "failed" and result.get("reason") == "creator_binding_not_permitted":
-        cycle.update(phase="blocked", block_reason="creator_binding_not_permitted")
-        cycle["team_alert"] = {"at": engine._stamp(at), "reason": "creator_binding_not_permitted"}
-        return _finish(state, at, reply="O TikTok informou que este perfil ainda não tem permissão para se vincular a uma agência. Esse requisito precisa ser verificado antes de continuar o agenciamento.", buttons=[])
+        # The approved 16004004 route is the existing Shop activation journey.
+        # Preserve the failed invite receipt and qualification facts; education
+        # does not authorize another invitation or a retry.
+        from lead_validation import QUESTIONS
+        cycle.update(phase="validation")
+        cycle.pop('block_reason', None)
+        if (cycle.get('team_alert') or {}).get('reason') == 'creator_binding_not_permitted':
+            cycle.pop('team_alert', None)
+        validation = cycle.setdefault('bia_validation', {'version': 1, 'opened_at': engine._stamp(at)})
+        validation.update(stage='activate', updated_at=engine._stamp(at))
+        question, choices = QUESTIONS['activate']
+        return _finish(state, at, reply=question, buttons=choices, exact=True)
     if form_mode and operation == 'relationship' and source in _PENDING_SOURCES:
         # Read-only regardless of status, including confirmed absence. Never call resend handlers here.
         effect['status'] = 'done'

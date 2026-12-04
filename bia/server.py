@@ -1256,6 +1256,7 @@ def create_app(settings=None, repository=None, transport=None, answerer=None, pl
             except Exception:
                 missing.append('context_ia_unavailable')
         return jsonify(ready=not missing, issues=sorted(set(missing)), context_ia=context_info,
+                       recovery_release=app.extensions.get('bia_recovery_release'),
                        tiktok=tiktok, demo_real=demo_real,
                        approved_experience={'enabled': settings.get('approved_experience_enabled') is True, 'new_cycles_only': True},
                        answer_engine={'enabled': settings.get('same_engine_enabled') is True,
